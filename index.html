@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMatch | Expert Humans & AI Checkup Tutors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50 backdrop-blur-md bg-white/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('home')">
+                    <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r align-middle from-indigo-600 to-violet-600 bg-clip-text text-transparent">EduMatch</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="showPage('home')" class="text-slate-600 hover:text-indigo-600 font-medium text-sm transition">Find Teachers</button>
+                    <div id="nav-auth-buttons" class="flex items-center gap-2">
+                        <button onclick="openModal('student')" class="px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 rounded-xl transition">Student Sign In</button>
+                        <button onclick="openModal('teacher')" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-lg shadow-indigo-100 transition">Join as Teacher</button>
+                    </div>
+                    <div id="nav-user-profile" class="hidden flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-full">
+                        <div class="w-7 h-7 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-bold" id="user-avatar">U</div>
+                        <span class="text-sm font-medium text-slate-700" id="user-display-name">User</span>
+                        <button onclick="logout()" class="text-slate-400 hover:text-red-500 transition ml-1" title="Sign Out">
+                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        
+        <div id="page-home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Next-Gen Education Engine</span>
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mt-4 tracking-tight leading-none">
+                    Find the perfect mentor to accelerate your future.
+                </h1>
+                <p class="text-lg text-slate-500 mt-4">
+                    Connect instantly with vetted university graduates, verified expert professionals, or dive deep into diagnostics with our AI Bot teachers.
+                </p>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-10 flex flex-col md:flex-row gap-4">
+                <div class="flex-grow relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+                    <input type="text" id="search-input" oninput="filterTeachers()" placeholder="Search by name, college, qualification, or specializations..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+                <div class="w-full md:w-56">
+                    <select id="type-filter" onchange="filterTeachers()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-600 bg-white">
+                        <option value="all">All Educator Types</option>
+                        <option value="human">Human Expert Tutors</option>
+                        <option value="bot">Diagnostic AI Bots</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                    <span>Available Instructors</span>
+                    <span id="teacher-count" class="bg-indigo-50 text-indigo-600 text-xs px-2.5 py-0.5 rounded-full font-bold">0</span>
+                </h2>
+                <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+            </div>
+        </div>
+
+        <div id="page-bot-lab" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <button onclick="showPage('home')" class="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-indigo-600 transition group">
+                <i class="fa-solid fa-arrow-left transition-transform group-hover:-translate-x-1"></i> Return to Directory
+            </button>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <div class="space-y-6 lg:col-span-1">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-purple-500 to-indigo-600"></div>
+                        <div class="text-center pb-6 border-b border-slate-100">
+                            <div class="w-24 h-24 bg-gradient-to-tr from-purple-600 to-indigo-600 text-white rounded-2xl flex items-center justify-center text-4xl font-bold shadow-xl shadow-purple-100 mx-auto mb-4">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-slate-900" id="lab-bot-name">Bot Name</h2>
+                            <span class="inline-flex mt-2 bg-purple-50 text-purple-700 text-xs font-bold px-3 py-1 rounded-full border border-purple-100">Autonomous Core</span>
+                            <p class="text-xs text-slate-400 font-medium mt-3" id="lab-bot-college">College Sandbox</p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center pt-6 pb-2">
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <span class="block text-xs text-slate-400 font-semibold uppercase tracking-wider">Uptime</span>
+                                <span class="text-sm font-bold text-slate-800" id="stat-uptime">99.9%</span>
+                            </div>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <span class="block text-xs text-slate-400 font-semibold uppercase tracking-wider">Accuracy</span>
+                                <span class="text-sm font-bold text-slate-800" id="stat-accuracy">98.4%</span>
+                            </div>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <span class="block text-xs text-slate-400 font-semibold uppercase tracking-wider">Assisted</span>
+                                <span class="text-sm font-bold text-slate-800" id="stat-students">4.2k</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="text-sm font-bold uppercase text-slate-400 tracking-wider mb-4">Systems Blueprint Specs</h3>
+                        <div class="space-y-4 text-xs">
+                            <div>
+                                <span class="text-slate-400 font-medium block">Primary Domain:</span>
+                                <p class="text-slate-800 font-bold text-sm mt-0.5" id="lab-bot-qualification">Qualification Target</p>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 font-medium block">Operational Architecture Model Description:</span>
+                                <p class="text-slate-600 leading-relaxed mt-1 text-sm" id="lab-bot-bio">Bio Details...</p>
+                            </div>
+                            <div class="pt-2">
+                                <span class="text-slate-400 font-medium block mb-2">Core Reference File:</span>
+                                <div class="flex items-center gap-2 bg-purple-50 text-purple-800 p-3 rounded-xl border border-purple-100 font-medium">
+                                    <i class="fa-solid fa-bezier-curve text-base text-purple-600"></i>
+                                    <span id="lab-bot-cv-name">knowledge_matrix.pdf</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Target Syllabus & Covered Knowledge Checkpoints</h3>
+                        <p class="text-sm text-slate-500 mb-6">This automated AI educator contains targeted checkup parameters mapping out the following educational verticals:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="lab-syllabus-container">
+                            </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="p-6 bg-gradient-to-r from-purple-800 to-indigo-800 text-white flex justify-between items-center">
+                            <div>
+                                <h3 class="text-lg font-bold">Interactive Evaluation Sandbox</h3>
+                                <p class="text-xs text-purple-200 mt-0.5">Execute checkup prompts to benchmark capability ratings.</p>
+                            </div>
+                            <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-sm text-xs font-semibold flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Virtual Core Online
+                            </div>
+                        </div>
+
+                        <div class="p-6 sm:p-8">
+                            <div id="diagnostic-quiz-box">
+                                <span class="text-xs font-bold uppercase tracking-widest text-purple-600 bg-purple-50 px-2.5 py-1 rounded-md mb-3 inline-block">Active Challenge Problem</span>
+                                <h4 class="text-lg font-bold text-slate-900 mb-6" id="quiz-question-text">
+                                    Loading Diagnostic Prompt Question string...
+                                </h4>
+                                
+                                <div class="space-y-3" id="quiz-options-container">
+                                    </div>
+
+                                <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
+                                    <button onclick="evaluateDiagnosticQuiz()" class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-purple-100 transition">
+                                        Submit Architecture Answer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="diagnostic-result-box" class="hidden text-center py-6">
+                                <div id="result-icon-container" class="w-16 h-16 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                                    </div>
+                                <h4 class="text-2xl font-bold text-slate-900" id="result-title-text">Diagnostic Completed!</h4>
+                                <p class="text-sm text-slate-600 mt-3 max-w-lg mx-auto leading-relaxed" id="quiz-feedback-text">
+                                    Feedback responses system logs state reports.
+                                </p>
+                                <button onclick="resetLabView()" class="mt-8 px-5 py-2.5 border border-slate-200 text-slate-600 font-semibold rounded-xl text-xs hover:bg-slate-50 transition shadow-sm">
+                                    Re-run Diagnostic Challenge
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="page-teacher-dashboard" class="hidden max-w-4xl mx-auto px-4 py-12">
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden">
+                <div class="h-32 bg-gradient-to-r from-indigo-600 to-violet-600"></div>
+                <div class="p-6 sm:p-8 relative">
+                    <div class="absolute -top-12 left-6 sm:left-8 w-24 h-24 bg-indigo-700 border-4 border-white rounded-2xl flex items-center justify-center text-white text-3xl font-bold shadow-md" id="dash-avatar">
+                        T
+                    </div>
+                    <div class="pt-12 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-2xl font-bold text-slate-900" id="dash-name">Teacher Profile</h1>
+                                <span class="bg-indigo-50 text-indigo-600 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-indigo-100">Live Profile</span>
+                            </div>
+                            <p class="text-slate-500 text-sm mt-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-building-columns"></i> <span id="dash-college">College Institution</span>
+                            </p>
+                        </div>
+                        <button onclick="logout()" class="px-4 py-2 border border-slate-200 hover:border-red-200 hover:text-red-600 text-slate-600 rounded-xl font-medium text-sm transition">
+                            Log Out Profile
+                        </button>
+                    </div>
+
+                    <hr class="my-6 border-slate-100">
+
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Academic Qualification</h3>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <p class="text-slate-800 font-medium" id="dash-qualification">Degree Info</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Self Description & Bio</h3>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <p class="text-slate-600 text-sm whitespace-pre-line leading-relaxed" id="dash-bio">Bio detail string content here...</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Curriculum Vitae (CV)</h3>
+                            <div id="dash-cv-box" class="flex items-center gap-3 bg-emerald-50 text-emerald-800 p-4 rounded-xl border border-emerald-100 text-sm font-medium">
+                                <i class="fa-solid fa-file-pdf text-xl text-emerald-600"></i>
+                                <span id="dash-cv-name">cv_file.pdf</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900" id="modal-title">Sign In</h3>
+                    <p class="text-xs text-slate-500 mt-0.5" id="modal-subtitle">Welcome to our verification grid portals.</p>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/50 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex border-b border-slate-100 text-sm">
+                <button id="tab-login" onclick="setAuthMode('login')" class="flex-1 py-3 text-center font-semibold text-indigo-600 border-b-2 border-indigo-600">Log In</button>
+                <button id="tab-register" onclick="setAuthMode('register')" class="flex-1 py-3 text-center font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700">Register</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="auth-role" value="student">
+                <input type="hidden" id="auth-action" value="login">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Full Name</label>
+                    <input type="text" id="form-name" placeholder="Jane Doe" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Email Address</label>
+                    <input type="email" id="form-email" required placeholder="you@domain.com" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+                
+                <div id="teacher-fields" class="hidden space-y-4 border-t border-dashed border-slate-200 pt-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Highest Qualification / Specialized Title</label>
+                        <input type="text" id="form-qualification" placeholder="e.g., Ph.D. in Deep Learning Architecture" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">University / College Institution</label>
+                        <input type="text" id="form-college" placeholder="e.g., California Institute of Technology" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Professional Biography & Self Description</label>
+                        <textarea id="form-bio" rows="3" placeholder="Describe your instructional methodology background and experience details..." class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Upload CV Portfolio Credentials</label>
+                        <div class="mt-1 flex justify-center px-6 pt-4 pb-4 border-2 border-slate-200 border-dashed rounded-xl hover:border-indigo-400 transition cursor-pointer relative bg-slate-50">
+                            <div class="space-y-1 text-center">
+                                <i class="fa-solid fa-cloud-arrow-up text-slate-400 text-xl"></i>
+                                <div class="text-xs text-slate-600">
+                                    <span id="cv-file-label" class="font-semibold text-indigo-600 hover:text-indigo-500">Click to upload document file</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400">PDF, DOCX formats up to 10MB</p>
+                            </div>
+                            <input id="form-cv" type="file" accept=".pdf,.docx" onchange="handleFileChange()" class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-100 transition text-sm">
+                    Complete & Confirm Action
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-100 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-400">
+            &copy; 2026 EduMatch Platform Framework Ecosystem. Built for robust knowledge indexing.
+        </div>
+    </footer>
+
+    <script>
+        // Memory Repository populated with rich in-depth dataset parameters for deep bot profiles
+        let teachersDatabase = [
+            {
+                id: "bot_1",
+                name: "Dr. Turing Bot",
+                role: "bot",
+                qualification: "Ph.D. in Artificial Intelligence & Computer Logic",
+                college: "MIT Digital Sandbox Institute",
+                bio: "Automated core simulation machine engine specializing in systemic algorithmic assessment evaluation, runtime syntax analysis, and structure profiling mapping for high-performing programming workflows.",
+                cvName: "turing_core_algorithms.pdf",
+                uptime: "99.98%",
+                accuracy: "99.1%",
+                studentsHelped: "12,450",
+                syllabus: [
+                    { title: "LIFO/FIFO Memory Structures", desc: "Understanding execution stack pointer offsets." },
+                    { title: "Big O Time Complexities", desc: "Evaluating asymptotic bounds across matrix algorithms." },
+                    { title: "Binary Optimization Trees", desc: "Balancing branch weights for fast search indexes." },
+                    { title: "Recursive Backtracking Maps", desc: "Simulating graph traversals efficiently." }
+                ],
+                diagnosticQuestion: "Which of the following data structures operates on a strict Last-In, First-Out (LIFO) execution order standard?",
+                diagnosticOptions: ["Priority Queue List", "Binary Search Pointer", "Linear Stack Frame", "Graph Adjacency Matrix"],
+                correctOptionIndex: 2,
+                botSuccessMessage: "Logic compilation verified! Your comprehension of runtime LIFO execution stacks meets standard system memory allocation bounds."
+            },
+            {
+                id: "bot_2",
+                name: "Professor Ada Bot",
+                role: "bot",
+                qualification: "Master of Analytics & Computational Mathematics",
+                college: "Cybernetic Academy of Technical Sciences",
+                bio: "Diagnostic calculation entity designed to parse and benchmark deep mathematical competency levels, discrete transformations, and multivariable matrix derivatives.",
+                cvName: "ada_matrix_calculus.pdf",
+                uptime: "100.0%",
+                accuracy: "98.7%",
+                studentsHelped: "8,920",
+                syllabus: [
+                    { title: "Partial Differential Matrices", desc: "Evaluating localized slopes across complex gradient plains." },
+                    { title: "Linear Transformations", desc: "Projecting multi-dimensional vector systems to base structures." },
+                    { title: "Stochastic Probability Maps", desc: "Calculating future variance profiles." },
+                    { title: "Fourier Series Analysis", desc: "Deconstructing periodic waveforms into basic trigonometric arrays." }
+                ],
+                diagnosticQuestion: "What is the primary derivative equation result value of f(x) = 3x² + 5x with respect to variable x?",
+                diagnosticOptions: ["f'(x) = 6x + 5", "f'(x) = 3x + 5", "f'(x) = 6x² + 5", "f'(x) = 9x"],
+                correctOptionIndex: 0,
+                botSuccessMessage: "Mathematical proof validated! You have correctly parsed the basic derivative using power rule constants."
+            },
+            {
+                id: "bot_3",
+                name: "Linguist Lexi Bot",
+                role: "bot",
+                qualification: "Natural Language Processing Synthesizer Engine",
+                college: "Global Linguistic Protocol Laboratories",
+                bio: "Grammar indexing compiler specialized in diagnosing syntax alignment properties, morphology errors, structural reading comprehension, and localized dialect metrics.",
+                cvName: "lexi_nlp_syntax.pdf",
+                uptime: "99.95%",
+                accuracy: "97.9%",
+                studentsHelped: "15,100",
+                syllabus: [
+                    { title: "Semantic Parsing Chains", desc: "Tracing context relations between nested modifiers." },
+                    { title: "Morphological Structuring", desc: "Breaking sentences down into distinct root markers." },
+                    { title: "Pragmatic Speech Analysis", desc: "Evaluating tonal differences across historical literary catalogs." },
+                    { title: "Phonetic Synthesis Loops", desc: "Mapping verbal expressions to textual symbols." }
+                ],
+                diagnosticQuestion: "Identify the part of speech that functions to structurally modify adjectives, verbs, or alternative sub-clauses.",
+                diagnosticOptions: ["Proper Noun Prefix", "Descriptive Adjective", "Systemic Adverb", "Coordinating Conjunction"],
+                correctOptionIndex: 2,
+                botSuccessMessage: "Grammatical syntax verified! Adverbs accurately modify verbs and adjectives inside hierarchical phrases."
+            }
+        ];
+
+        let currentUser = null;
+        let activeSelectedBot = null;
+
+        // Router Control Switcher
+        function showPage(pageName) {
+            document.getElementById('page-home').classList.add('hidden');
+            document.getElementById('page-bot-lab').classList.add('hidden');
+            document.getElementById('page-teacher-dashboard').classList.add('hidden');
+
+            if (pageName === 'home') {
+                document.getElementById('page-home').classList.remove('hidden');
+            } else if (pageName === 'bot-lab') {
+                document.getElementById('page-bot-lab').classList.remove('hidden');
+            } else if (pageName === 'dashboard') {
+                document.getElementById('page-teacher-dashboard').classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize application bootstrap layout
+        function init() {
+            renderTeachers(teachersDatabase);
+        }
+
+        // Render Cards Matrix to Main Grid View
+        function renderTeachers(dataList) {
+            const grid = document.getElementById('teachers-grid');
+            const countBadge = document.getElementById('teacher-count');
+            grid.innerHTML = '';
+            countBadge.innerText = dataList.length;
+
+            if (dataList.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-100">
+                        <i class="fa-solid fa-user-slash text-slate-300 text-4xl mb-3"></i>
+                        <p class="text-slate-500 font-medium">No matching educators found inside current index files.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            dataList.forEach(teacher => {
+                const isBot = teacher.role === 'bot';
+                const initial = teacher.name.charAt(0);
+                
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between relative overflow-hidden";
+                
+                const badgeHtml = isBot 
+                    ? `<span class="absolute top-4 right-4 bg-purple-50 text-purple-700 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full border border-purple-200"><i class="fa-solid fa-robot mr-1"></i> Diagnostic Bot</span>`
+                    : `<span class="absolute top-4 right-4 bg-emerald-50 text-emerald-700 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full border border-emerald-200"><i class="fa-solid fa-user-check mr-1"></i> Human verified</span>`;
+
+                card.innerHTML = `
+                    ${badgeHtml}
+                    <div>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 ${isBot ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 shadow-purple-100' : 'bg-indigo-600 shadow-indigo-100'} rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-md">
+                                ${isBot ? '<i class="fa-solid fa-robot text-sm"></i>' : initial}
+                            </div>
+                            <div class="pr-24">
+                                <h3 class="font-bold text-slate-900 text-base line-clamp-1">${teacher.name}</h3>
+                                <p class="text-xs text-slate-400 font-medium line-clamp-1">${teacher.college}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 mb-6">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Expert Title / Focus</span>
+                                <p class="text-xs font-semibold text-slate-700 line-clamp-1">${teacher.qualification}</p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Overview Bio</span>
+                                <p class="text-xs text-slate-500 line-clamp-3 leading-relaxed">${teacher.bio}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-50 flex items-center justify-between gap-2 mt-auto">
+                        <span class="text-xs text-slate-400 truncate max-w-[140px]" title="${teacher.cvName}">
+                            <i class="fa-solid fa-paperclip mr-1 text-slate-300"></i>${teacher.cvName || 'portfolio_file.pdf'}
+                        </span>
+                        <button onclick="handleActionRouting('${teacher.id}')" class="px-3.5 py-2 text-xs font-bold rounded-lg transition ${isBot ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-md shadow-purple-100' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                            ${isBot ? 'Analyze Depth Profile' : 'Book Session'}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Live filtration string search algorithms
+        function filterTeachers() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const typeFilter = document.getElementById('type-filter').value;
+
+            const filtered = teachersDatabase.filter(t => {
+                const matchesQuery = t.name.toLowerCase().includes(query) || 
+                                     t.college.toLowerCase().includes(query) || 
+                                     t.qualification.toLowerCase().includes(query) || 
+                                     t.bio.toLowerCase().includes(query);
+                
+                const matchesType = (typeFilter === 'all') || (t.role === typeFilter);
+                return matchesQuery && matchesType;
+            });
+            renderTeachers(filtered);
+        }
+
+        // Handle profile interactions or load the in-depth page
+        function handleActionRouting(id) {
+            const matchTarget = teachersDatabase.find(t => t.id === id);
+            if (!matchTarget) return;
+
+            if (matchTarget.role === 'bot') {
+                // Route directly to the in-depth details page
+                loadInDepthBotLab(matchTarget);
+                showPage('bot-lab');
+            } else {
+                alert(`✨ Consultation Inquiry Dispatched!\n\nYou have initialized an expert session request with ${matchTarget.name}. The platform tracker logs will dispatch to your user email.`);
+            }
+        }
+
+        // LOAD BOT PAGE IN DEPTH (PAGE 2 CONTENT SCAFFOLDING GENERATOR)
+        function loadInDepthBotLab(botObject) {
+            activeSelectedBot = botObject;
+
+            // Mapping Left Column Details values
+            document.getElementById('lab-bot-name').innerText = botObject.name;
+            document.getElementById('lab-bot-college').innerText = botObject.college;
+            document.getElementById('lab-bot-qualification').innerText = botObject.qualification;
+            document.getElementById('lab-bot-bio').innerText = botObject.bio;
+            document.getElementById('lab-bot-cv-name').innerText = botObject.cvName;
+
+            // Map stats parameters
+            document.getElementById('stat-uptime').innerText = botObject.uptime || "99.9%";
+            document.getElementById('stat-accuracy').innerText = botObject.accuracy || "98.5%";
+            document.getElementById('stat-students').innerText = botObject.studentsHelped || "1,200";
+
+            // Render detailed curriculum modules list grid
+            const syllabusContainer = document.getElementById('lab-syllabus-container');
+            syllabusContainer.innerHTML = '';
+            
+            if (botObject.syllabus && botObject.syllabus.length > 0) {
+                botObject.syllabus.forEach(item => {
+                    const block = document.createElement('div');
+                    block.className = "bg-slate-50 p-4 rounded-xl border border-slate-100 flex gap-3 items-start";
+                    block.innerHTML = `
+                        <div class="text-purple-600 mt-0.5"><i class="fa-solid fa-circle-dot text-xs"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-800">${item.title}</h4>
+                            <p class="text-xs text-slate-500 mt-1 leading-normal">${item.desc}</p>
+                        </div>
+                    `;
+                    syllabusContainer.appendChild(block);
+                });
+            }
+
+            // Standard Reset validation testing fields
+            resetLabView();
+        }
+
+        function resetLabView() {
+            if (!activeSelectedBot) return;
+
+            document.getElementById('diagnostic-quiz-box').classList.remove('hidden');
+            document.getElementById('diagnostic-result-box').classList.add('hidden');
+
+            // Render current diagnostic test values
+            document.getElementById('quiz-question-text').innerText = activeSelectedBot.diagnosticQuestion;
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            activeSelectedBot.diagnosticOptions.forEach((option, idx) => {
+                const label = document.createElement('label');
+                label.className = "flex items-center gap-3 p-3.5 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition text-sm font-medium text-slate-700";
+                label.innerHTML = `
+                    <input type="radio" name="lab-quiz-selection" value="${idx}" class="w-4 h-4 text-purple-600 focus:ring-purple-500 border-slate-300">
+                    <span>${option}</span>
+                `;
+                optionsContainer.appendChild(label);
+            });
+        }
+
+        function evaluateDiagnosticQuiz() {
+            const selectedRadio = document.querySelector('input[name="lab-quiz-selection"]:checked');
+            if (!selectedRadio) {
+                alert("⚠️ Request Rejected: You must highlight a diagnostic choice before submission evaluation.");
+                return;
+            }
+
+            const selectionValue = parseInt(selectedRadio.value);
+            const feedbackText = document.getElementById('quiz-feedback-text');
+            const iconContainer = document.getElementById('result-icon-container');
+            const resultTitle = document.getElementById('result-title-text');
+
+            document.getElementById('diagnostic-quiz-box').classList.add('hidden');
+            document.getElementById('diagnostic-result-box').classList.remove('hidden');
+
+            if (selectionValue === activeSelectedBot.correctOptionIndex) {
+                iconContainer.className = "w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4";
+                iconContainer.innerHTML = `<i class="fa-solid fa-check-double"></i>`;
+                resultTitle.className = "text-2xl font-bold text-emerald-600";
+                resultTitle.innerText = "Validation Check Successfully Passed!";
+                feedbackText.innerText = activeSelectedBot.botSuccessMessage;
+            } else {
+                iconContainer.className = "w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4";
+                iconContainer.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+                resultTitle.className = "text-2xl font-bold text-rose-600";
+                resultTitle.innerText = "Accuracy Metric Divergence Detected";
+                feedbackText.innerText = "The processing sequence parameters do not match standard targets. Re-examine standard conceptual blueprints and submit a renewed test pattern array configuration.";
+            }
+        }
+
+        // USER AUTH & SIGN IN CONTROLS FLOW SYSTEM
+        function openModal(role) {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-role').value = role;
+            setAuthMode('login');
+        }
+
+        function closeModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-form').reset();
+            document.getElementById('cv-file-label').innerText = "Click to upload document file";
+        }
+
+        function setAuthMode(mode) {
+            document.getElementById('auth-action').value = mode;
+            const role = document.getElementById('auth-role').value;
+            
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const nameField = document.getElementById('form-name').parentElement;
+            const teacherFields = document.getElementById('teacher-fields');
+            
+            if (mode === 'login') {
+                tabLogin.className = "flex-1 py-3 text-center font-semibold text-indigo-600 border-b-2 border-indigo-600";
+                tabRegister.className = "flex-1 py-3 text-center font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700";
+                nameField.classList.add('hidden');
+                document.getElementById('form-name').required = false;
+                teacherFields.classList.add('hidden');
+                document.getElementById('modal-title').innerText = `Sign In (${role.charAt(0).toUpperCase() + role.slice(1)})`;
+            } else {
+                tabLogin.className = "flex-1 py-3 text-center font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700";
+                tabRegister.className = "flex-1 py-3 text-center font-semibold text-indigo-600 border-b-2 border-indigo-600";
+                nameField.classList.remove('hidden');
+                document.getElementById('form-name').required = true;
+                document.getElementById('modal-title').innerText = `Create Account`;
+
+                if (role === 'teacher') {
+                    teacherFields.classList.remove('hidden');
+                    document.getElementById('form-qualification').required = true;
+                    document.getElementById('form-college').required = true;
+                    document.getElementById('form-bio').required = true;
+                } else {
+                    teacherFields.classList.add('hidden');
+                }
+            }
+        }
+
+        function handleFileChange() {
+            const fileInput = document.getElementById('form-cv');
+            const label = document.getElementById('cv-file-label');
+            if (fileInput.files.length > 0) {
+                label.innerText = fileInput.files[0].name;
+                label.className = "font-semibold text-emerald-600";
+            }
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const role = document.getElementById('auth-role').value;
+            const action = document.getElementById('auth-action').value;
+            const email = document.getElementById('form-email').value;
+            const name = document.getElementById('form-name').value || email.split('@')[0];
+
+            if (action === 'register' && role === 'teacher') {
+                const qualification = document.getElementById('form-qualification').value;
+                const college = document.getElementById('form-college').value;
+                const bio = document.getElementById('form-bio').value;
+                const cvInput = document.getElementById('form-cv');
+                const cvName = cvInput.files.length > 0 ? cvInput.files[0].name : "cv_portfolio_reference.pdf";
+
+                const newTeacher = {
+                    id: 'human_' + Date.now(),
+                    name: "Prof. " + name,
+                    role: 'human',
+                    qualification: qualification,
+                    college: college,
+                    bio: bio,
+                    cvName: cvName
+                };
+
+                teachersDatabase.unshift(newTeacher);
+                currentUser = newTeacher;
+                
+                filterTeachers();
+                setupDashboardProfile(newTeacher);
+                showPage('dashboard');
+            } else {
+                currentUser = { name: name, role: role, email: email };
+                if (role === 'teacher') {
+                    const foundTeacher = teachersDatabase.find(t => t.role === 'human') || {
+                        name: "Prof. " + name,
+                        college: "National Education Matrix System",
+                        qualification: "Master Degree Practitioner",
+                        bio: "Welcome back! Customize your localized instruction profile preferences anytime.",
+                        cvName: "uploaded_portfolio.pdf"
+                    };
+                    setupDashboardProfile(foundTeacher);
+                    showPage('dashboard');
+                } else {
+                    showPage('home');
+                }
+            }
+            updateAuthUIState();
+            closeModal();
+        }
+
+        function setupDashboardProfile(teacherObj) {
+            document.getElementById('dash-avatar').innerText = teacherObj.name.replace("Prof. ", "").charAt(0);
+            document.getElementById('dash-name').innerText = teacherObj.name;
+            document.getElementById('dash-college').innerText = teacherObj.college;
+            document.getElementById('dash-qualification').innerText = teacherObj.qualification;
+            document.getElementById('dash-bio').innerText = teacherObj.bio;
+            document.getElementById('dash-cv-name').innerText = teacherObj.cvName;
+        }
+
+        function updateAuthUIState() {
+            const authContainer = document.getElementById('nav-auth-buttons');
+            const profileContainer = document.getElementById('nav-user-profile');
+            if (currentUser) {
+                authContainer.classList.add('hidden');
+                profileContainer.classList.remove('hidden');
+                document.getElementById('user-display-name').innerText = currentUser.name;
+                document.getElementById('user-avatar').innerText = currentUser.name.replace("Prof. ", "").charAt(0);
+            } else {
+                authContainer.classList.remove('hidden');
+                profileContainer.classList.add('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            updateAuthUIState();
+            showPage('home');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
